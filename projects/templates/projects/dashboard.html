@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            white: '#FFFFFF',
+                            indigo: '#3B3B98',
+                            accent: '#10B981', // Emerald Green instead of Coral
+                        },
+                        blue: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#3B3B98',
+                            600: '#3B3B98',
+                            700: '#2A2A6B',
+                            800: '#1A1A43',
+                        },
+                        gray: {
+                            50: '#F9FAFB',
+                            100: '#F3F4F6',
+                            200: '#E5E7EB',
+                            300: '#D1D5DB',
+                            400: '#9CA3AF',
+                            500: '#6B7280',
+                            600: '#4B5563',
+                            700: '#374151',
+                            800: '#1F2937',
+                            900: '#111827',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen text-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for message in messages %}
+            <div class="bg-green-50 border-l-4 border-green-400 p-4 rounded-md shadow-sm flex items-start">
+                <div class="flex-shrink-0">
+                    <!-- Heroicon name: solid/check-circle -->
+                    <svg class="h-5 w-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                        fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-green-800">
+                        {{ message }}
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+                <p class="mt-2 text-sm text-gray-600">Overview of your active projects.</p>
+            </div>
+            <a href="{% url 'project_create' %}"
+                class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                New Project
+            </a>
+        </div>
+
+        <!-- Team Members Section -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Workspace Members</h2>
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Invite Form -->
+                <div class="flex-1">
+                    <form action="{% url 'invite_member' %}" method="post" class="flex gap-2">
+                        {% csrf_token %}
+                        <input type="email" name="email" required placeholder="Teammate's email..." 
+                            class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-brand-indigo focus:ring-brand-indigo sm:text-sm px-3 border">
+                        <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-brand-indigo hover:bg-[#2A2A6B] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-indigo">
+                            Invite User
+                        </button>
+                    </form>
+                    <p class="mt-2 text-xs text-gray-500">Note: The user must already be registered on Smashy to be added to this workspace.</p>
+                </div>
+                
+                <!-- Members List -->
+                <div class="flex-1 border-t md:border-t-0 md:border-l border-gray-200 pt-4 md:pt-0 md:pl-6">
+                    <ul class="space-y-3">
+                        {% for member in members %}
+                        <li class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 text-brand-indigo rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm">
+                                    {{ member.user.email|make_list|first|upper }}
+                                </div>
+                                <span class="ml-3 text-sm font-medium text-gray-900">{{ member.user.email }}</span>
+                            </div>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if member.role == 'owner' %}bg-purple-100 text-purple-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                {{ member.role|title }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {% if projects %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for project in projects %}
+            <div
+                class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow duration-300">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800 flex-1 truncate mr-2" title="{{ project.name }}">
+                        {{ project.name }}
+                    </h2>
+                    <div class="flex flex-col items-end gap-1">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Active</span>
+                            <form action="{% url 'project_delete' project.id %}" method="post" class="inline" onsubmit="return confirm('Are you sure you want to delete this project? All associated tasks will be lost.');">
+                                {% csrf_token %}
+                                <button type="submit" class="text-gray-400 hover:text-red-500 transition-colors" title="Delete Project">
+                                    <svg class="w-5 h-5 mx-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 text-sm mb-4 line-clamp-3">{{ project.description }}</p>
+
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-gray-900">Tasks</h3>
+                        <a href="{% url 'task_create' project.id %}"
+                            class="text-xs font-medium text-blue-600 hover:text-blue-800 flex items-center">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Add Task
+                        </a>
+                    </div>
+
+                    {% if project.tasks.all %}
+                    <ul class="space-y-2 mb-4">
+                        {% for task in project.tasks.all %}
+                        <li class="flex flex-col items-start mb-2">
+                            <div class="flex items-center justify-between w-full group">
+                                <form action="{% url 'toggle_task_status' task.id %}" method="post"
+                                    class="flex items-center flex-1 mr-2">
+                                    {% csrf_token %}
+                                    <input type="checkbox" onchange="this.form.submit()"
+                                        class="h-4 w-4 accent-[#3B3B98] text-[#3B3B98] border-gray-300 rounded cursor-pointer mt-0.5"
+                                        {% if task.status == 'Done' %}checked{% endif %}>
+                                    <span
+                                        class="ml-2 text-sm flex-1 transition-all duration-300 {% if task.status == 'Done' %}text-gray-400 opacity-60{% else %}text-gray-700{% endif %}">
+                                        {{ task.title }}
+                                    </span>
+                                </form>
+                                <form action="{% url 'task_delete' task.id %}" method="post" class="inline opacity-0 group-hover:opacity-100 transition-opacity" onsubmit="return confirm('Delete this task?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-gray-400 hover:text-red-500 p-0.5" title="Delete Task">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                            {% if task.due_date %}
+                            <div class="ml-6 flex items-center text-xs mt-1">
+                                <span class="text-gray-500 flex items-center">
+                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Due: {{ task.due_date|date:"M d, H:i" }}
+                                </span>
+                                {% if task.time_late %}
+                                <span class="ml-2 text-red-600 font-medium flex items-center bg-red-50 px-1.5 rounded">
+                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    {{ task.time_late_display }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-xs text-gray-500 italic mb-4">No tasks yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="w-full">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-medium text-gray-700">Progress</span>
+                        <span class="text-xs font-medium text-gray-700">
+                            {{ project.progress_percentage|floatformat:0 }}%
+                        </span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-brand-indigo h-2.5 rounded-full transition-all duration-500" style="width: 0%"
+                            data-width="{{ project.progress_percentage|floatformat:0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12 rounded-xl border-2 border-dashed border-gray-300 bg-white">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                aria-hidden="true">
+                <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            <h3 class="mt-2 text-sm font-semibold text-gray-900">No projects found</h3>
+            <p class="mt-1 text-sm text-gray-500">Get started by creating a new project in your workspace.</p>
+        </div>
+        {% endif %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-width]').forEach(el => {
+                setTimeout(() => {
+                    el.style.width = el.getAttribute('data-width');
+                }, 100);
+            });
+        });
+    </script>
+</body>
+
+</html>
