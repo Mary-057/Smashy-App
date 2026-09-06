@@ -37,13 +37,13 @@ ALLOWED_HOSTS = ['testserver', 'localhost', '127.0.0.1']
 # Application definition
 
 INSTALLED_APPS = [
+    'users',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'users',
     'organizations',
     'projects',
 ]
@@ -136,5 +136,10 @@ LOGOUT_REDIRECT_URL = 'login'
 GEMINI_API_KEY = 'AIzaSyBO-LbjwWy50NAr29Y9C1rojrKmImppEW0'
 
 # Email Config for local testing
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'noreply@smashyproject.com'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'  # <-- Switched from console to smtp
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'adelajamary7@gmail.com'
+EMAIL_HOST_PASSWORD = 'fhhfbkuqrrkybavo'  # <-- Removed the stray ']' 
+DEFAULT_FROM_EMAIL = 'Smashy App <adelajamary7@gmail.com>'

@@ -1,16 +1,12 @@
-import json
-import time
-import requests
-from django.conf import settings
-from django.shortcuts import render, get_object_or_404, redirect
-from django.views.generic import CreateView
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
-from django.contrib import messages
-from .models import Project, Task
-from .forms import ProjectForm, TaskForm
-from organizations.models import WorkspaceMember
-
+from django.shortcuts import render, get_object_or_404, redirect  # type: ignore[reportMissingImports]
+from django.views.generic import CreateView  # type: ignore[reportMissingImports]
+from django.contrib.auth.mixins import LoginRequiredMixin  # type: ignore[reportMissingImports]
+from django.urls import reverse_lazy  # type: ignore[reportMissingImports]
+from django.contrib import messages  # type: ignore[reportMissingImports]
+from django.utils import timezone  # type: ignore[reportMissingImports]
+from projects.models import Project, Task
+from projects.forms import ProjectForm, TaskForm
+from organizations.models import WorkspaceMember, Workspace  
 def dashboard(request):
     active_workspace_id = request.session.get('active_workspace_id')
     
@@ -26,41 +22,20 @@ def dashboard(request):
         'members': members,
     })
 
+
 class ProjectCreateView(LoginRequiredMixin, CreateView):
     model = Project
     form_class = ProjectForm
-    success_url = reverse_lazy('dashboard')
+ # Keep whatever fields you are using
+    template_name = 'projects/project_form.html' # Or your specific template name
+    success_url = '/projects/dashboard/' # Or wherever you want it to redirect
 
     def form_valid(self, form):
-        # 1. Get the Keycard (Active Workspace ID) from Session
-        active_workspace_id = self.request.session.get('active_workspace_id')
         
-        # 1.5. Fallback: If no keycard, try to find the user's default workspace
-        if not active_workspace_id:
-            first_membership = WorkspaceMember.objects.filter(user=self.request.user).first()
-            if first_membership:
-                active_workspace_id = first_membership.workspace.id
-                self.request.session['active_workspace_id'] = active_workspace_id
-            else:
-                form.add_error(None, "You must belong to a workspace to create a project.")
-                return self.form_invalid(form)
-
-        # 2. Find the WorkspaceMember link (Verify the Keycard)
-        member = get_object_or_404(
-            WorkspaceMember, 
-            user=self.request.user, 
-            workspace__id=active_workspace_id
-        )
-        
-        # 3. Attach the Workspace
-        form.instance.workspace = member.workspace
-        
-        # 4. Save the project to the database
-        response = super().form_valid(form)
-        project = form.instance
-        
-        messages.success(self.request, f"Project '{project.name}' created successfully!")
-        return response
+        workspace_id = self.request.session.get('active_workspace_id')
+        workspace = get_object_or_404(Workspace, id=workspace_id)
+        form.instance.workspace = workspace
+        return super().form_valid(form)
 
 class TaskCreateView(LoginRequiredMixin, CreateView):
     model = Task
@@ -79,8 +54,6 @@ class TaskCreateView(LoginRequiredMixin, CreateView):
 def toggle_task_status(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     
-    from django.utils import timezone
-    # Simple toggle logic
     if task.status == 'Done':
         task.status = 'Pending'
         task.completed_at = None
@@ -104,4 +77,3 @@ def delete_task(request, task_id):
         task.delete()
         messages.success(request, f"Task '{task.title}' was deleted.")
     return redirect('dashboard')
-

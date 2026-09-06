@@ -1,4 +1,4 @@
-from apscheduler.schedulers.background import BackgroundScheduler
+from importlib import import_module
 from django.core.mail import send_mail
 from django.utils import timezone
 from datetime import timedelta
@@ -61,6 +61,16 @@ def check_task_deadlines():
         logger.info(f"Sent 1h reminder for task {task.id}")
 
 def start():
+    try:
+        BackgroundScheduler = import_module(
+            'apscheduler.schedulers.background'
+        ).BackgroundScheduler
+    except ImportError as exc:
+        raise RuntimeError(
+            'APScheduler is required to start the task scheduler. '
+            'Install it with: pip install APScheduler'
+        ) from exc
+
     scheduler = BackgroundScheduler()
     # Run every 5 minutes to catch tasks falling into the 10-minute windows
     scheduler.add_job(check_task_deadlines, 'interval', minutes=5)
