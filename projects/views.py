@@ -26,10 +26,18 @@ def dashboard(request):
 class ProjectCreateView(LoginRequiredMixin, CreateView):
     model = Project
     form_class = ProjectForm
- # Keep whatever fields you are using
-    template_name = 'projects/project_form.html' # Or your specific template name
-    success_url = '/projects/dashboard/' # Or wherever you want it to redirect
+    template_name = 'projects/project_form.html'
+    success_url = '/projects/dashboard/'
 
+
+    def dispatch(self, request, *args, **kwargs):
+        # Check if an active workspace is set in the session
+        if not request.session.get('active_workspace_id'):
+            messages.error(request, "Please select a workspace before creating a project.")
+            return redirect('dashboard') # Or wherever your workspace selector is
+        return super().dispatch(request, *args, **kwargs)
+ 
+    
     def form_valid(self, form):
         
         workspace_id = self.request.session.get('active_workspace_id')
