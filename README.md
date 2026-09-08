@@ -21,7 +21,7 @@ Smashy is a Django-based task management application. I built it so I could mana
 
 1. Clone the repository and navigate into the directory.
 2. Set up your virtual environment: `python -m venv venv` and activate it.
-3. Install dependencies: `pip install django apscheduler`
+3. Install dependencies: `pip install -r requirements.txt`
 4. Run migrations to setup the database: `python manage.py makemigrations` and `python manage.py migrate`
 5. Start the server: `python manage.py runserver`
 
