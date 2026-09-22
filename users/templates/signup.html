@@ -13,15 +13,15 @@
                     colors: {
                         brand: {
                             white: '#FFFFFF',
-                            indigo: '#3B3B98',
+                            emerald: '#059669',
                             accent: '#10B981',
                         },
                         blue: {
                             50: '#eef2ff',
                             100: '#e0e7ff',
-                            500: '#3B3B98',
-                            600: '#3B3B98',
-                            700: '#2A2A6B',
+                            500: '#059669',
+                            600: '#059669',
+                            700: '#047857',
                             800: '#1A1A43',
                         },
                         gray: {
@@ -52,11 +52,11 @@
 <body class="bg-gray-50 flex flex-col justify-center min-h-screen py-12 px-4">
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center mb-6">
         <!-- App Brand Header -->
-        <h1 class="text-3xl font-black tracking-wider text-brand-indigo">SMASHY</h1>
+        <h1 class="text-3xl font-black tracking-wider text-brand-emerald">SMASHY</h1>
         <h2 class="mt-4 text-2xl font-bold text-gray-900">Create your account</h2>
         <p class="mt-2 text-sm text-gray-600">
             Or
-            <a href="{% url 'login' %}" class="font-medium text-brand-indigo hover:underline">
+            <a href="{% url 'login' %}" class="font-medium text-brand-emerald hover:underline">
                 Sign in to your existing account
             </a>
         </p>
@@ -82,7 +82,7 @@
             {% endfor %}
 
             <button type="submit"
-                class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-indigo hover:bg-[#2A2A6B] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-indigo transition-colors duration-200">
+                class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-brand-emerald hover:bg-[#047857] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-emerald transition-colors duration-200">
                 Sign Up
             </button>
         </form>
